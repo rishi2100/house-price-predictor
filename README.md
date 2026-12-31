@@ -1,503 +1,331 @@
 # 🏠 House Price Predictor
 
-A machine learning-based web application built using **Python, Flask, and Random Forest Regression** to predict house prices in **Mumbai, India, and Ames, Iowa, USA**.
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![Flask](https://img.shields.io/badge/Flask-000000?logo=flask) ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite) ![Ollama](https://img.shields.io/badge/AI-Ollama-black)
 
-The application provides interactive price predictions, locality information, EMI calculations, prediction history, downloadable reports, and an AI-powered chat assistant.
+A machine learning-powered real estate web application for estimating residential property prices in **Ames, Iowa (USA)** and **Mumbai, India**. It combines trained regression models, interactive maps, locality comparisons, home loan calculations, user authentication and a locally hosted AI assistant.
 
----
+## 📑 Table of Contents
 
-## 📌 Project Overview
+- [Project overview](#project-overview)
+- [Features](#features)
+- [Application menu](#application-menu)
+- [Technology stack](#technology-stack)
+- [Datasets](#datasets)
+- [Machine learning](#machine-learning)
+- [System architecture](#system-architecture)
+- [Project structure](#project-structure)
+- [Installation and setup](#installation-and-setup)
+- [AI assistant](#ai-assistant)
+- [Google sign-in](#google-sign-in)
+- [Application routes](#application-routes)
+- [Screenshots](#screenshots)
+- [Security and limitations](#security-and-limitations)
+- [Future enhancements](#future-enhancements)
+- [Author](#author)
 
-House prices depend on several factors, including location, property size, number of bedrooms, construction quality, and available facilities.
+## Project overview
 
-This project uses machine learning to analyze housing datasets and estimate property prices based on user-provided details.
+The objective is to make historical real estate data easier to explore and use for property price estimation. Users can enter property characteristics, receive a predicted price, compare localities, estimate loan repayments and revisit previous predictions through a single Flask application.
 
-The application supports two housing markets:
+## Features
 
-- **Mumbai, India:** Predicts property prices based on locality, property type, area, bedrooms, bathrooms, and furnishing.
-- **Ames, Iowa, USA:** Predicts property prices based on property quality, living area, garage capacity, basement area, bathrooms, construction year, and neighborhood.
+- **USA house price prediction:** estimates Ames house sale prices in USD, with currency conversion through an exchange-rate API.
+- **Mumbai house price prediction:** estimates asking prices in INR, displayed in lakhs or crores.
+- **Interactive maps:** Leaflet and OpenStreetMap, price-group filters, locality sorting and median price markers.
+- **Locality analytics:** median price per square foot, standardized property estimates and two-locality comparisons.
+- **Model insights:** R², mean absolute error and USA permutation feature importance.
+- **EMI calculator:** monthly EMI, yearly payment, and monthly/yearly principal, interest and balance schedules.
+- **Prediction history:** account-specific estimates stored in SQLite, with CSV and PDF exports.
+- **Authentication:** registration, login, logout, password hashing and optional Google OAuth sign-in.
+- **AI assistant:** Ollama with Llama 3.2, city-specific dataset context and optional web search.
+- **Responsive interface:** HTML, CSS, JavaScript and animated city-themed backgrounds.
 
----
+## Application menu
 
-## ✨ Features
+| Menu | Description | Status |
+| --- | --- | --- |
+| USA house prices | Ames predictor, analytics, EMI and history | Available |
+| Mumbai prices | Mumbai predictor, analytics, EMI and history | Available |
+| Maps | Explore and compare localities | Available |
+| Bengaluru (soon) | Future city predictor | Coming soon |
+| Ask AI | Floating property assistant on prediction pages | Available with Ollama |
+| Log out | End the current session | Available |
 
-### 🏡 House Price Prediction
-- Predict house prices in Mumbai and Ames.
-- Separate machine learning models for both locations.
-- Interactive forms to enter property details.
-- Random Forest Regression for price prediction.
+## Technology stack
 
-### 💰 Financial Tools
-- Currency conversion for USA house price predictions.
-- EMI calculator for home loans.
-- Year-wise and month-wise EMI schedules.
-- Estimated loan repayment information.
-
-### 📊 Prediction History
-- Save previous house price predictions.
-- View historical estimates.
-- Download prediction reports in PDF and CSV formats.
-
-### 📍 Location Insights
-- Interactive locality maps.
-- Compare prices between two localities.
-- View locality-related property information.
-- Display model accuracy and locality price insights.
-
-### 🔐 User Authentication
-- User registration and login.
-- Logout functionality.
-- Google OAuth 2.0 authentication.
-
-### 🤖 AI Chat Assistant
-- AI-powered assistant using Ollama.
-- Uses the Llama 3.2 model.
-- Answers questions related to housing, property prices, and home loans.
-- Optional web search functionality.
-
----
-
-## 🛠️ Technology Stack
-
-| Category | Technologies |
-|---|---|
-| Programming Language | Python |
-| Backend Framework | Flask |
-| Machine Learning | Scikit-learn |
-| Data Processing | Pandas, NumPy |
-| Model Persistence | Joblib |
-| Database | SQLite |
-| Frontend | HTML, CSS, JavaScript |
+| Layer | Technologies |
+| --- | --- |
+| Frontend | HTML5, CSS3, JavaScript, Jinja2 |
+| Backend | Python, Flask |
+| Machine learning | scikit-learn, Random Forest (Ames), joblib |
+| Data processing | pandas |
+| Database | SQLite3 |
+| AI | Ollama, Llama 3.2 |
 | Maps | Leaflet, OpenStreetMap |
-| Charts and Reports | JavaScript, jsPDF, jsPDF-AutoTable |
-| Currency Conversion | ExchangeRate-API |
-| AI Integration | Ollama, Llama 3.2 |
-| Authentication | Google OAuth 2.0 |
-| Dataset Download | KaggleHub |
+| Authentication | Werkzeug password hashing, Flask sessions, Google OAuth 2.0 |
+| Reporting | CSV, jsPDF, jsPDF-AutoTable |
+| External services | ExchangeRate-API, optional Ollama web search |
 
----
+## Datasets
 
-## 📂 Datasets Used
+### 1. Ames Housing — USA
 
-This project uses two publicly available Kaggle datasets for training separate house price prediction models.
-
-### 1. Ames Housing Dataset
-
-**Dataset:** [House Prices - Advanced Regression Techniques](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques)
-
-- Platform: Kaggle Competition
-- Location: Ames, Iowa, USA
-- Target Variable: `SalePrice`
-- File used: `train.csv`
-- Purpose: Predict residential property prices in Ames.
-
-**Download using KaggleHub:**
+- Source: [House Prices – Advanced Regression Techniques (Kaggle)](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques)
+- Local file: `dataset/train.csv`
+- Target: `SalePrice` (USD)
+- Historical sales period: 2006–2010.
 
 ```python
 import kagglehub
 
-# Download latest version
-path = kagglehub.competition_download(
-    'house-prices-advanced-regression-techniques'
-)
-
+path = kagglehub.competition_download("house-prices-advanced-regression-techniques")
 print("Path to competition files:", path)
 ```
 
-### 2. Mumbai House Price Dataset
+### 2. Mumbai House Price Data
 
-**Dataset:** [Mumbai House Price Data - 70K Entries](https://www.kaggle.com/datasets/kevinnadar22/mumbai-house-price-data-70k-entries)
-
-- Platform: Kaggle
-- Location: Mumbai, India
-- Dataset size: Approximately 70,000 entries
-- Purpose: Train the Mumbai house price prediction model.
-
-**Download using KaggleHub:**
+- Source: [Mumbai House Price Data – 70K Entries (Kaggle)](https://www.kaggle.com/datasets/kevinnadar22/mumbai-house-price-data-70k-entries)
+- Local file: `dataset/mumbai_train.csv`
+- Target: `price` (INR)
+- Historical property listings from 2024; asking prices rather than completed sales.
 
 ```python
 import kagglehub
 
-# Download latest version
-path = kagglehub.dataset_download(
-    "kevinnadar22/mumbai-house-price-data-70k-entries"
-)
-
+path = kagglehub.dataset_download("kevinnadar22/mumbai-house-price-data-70k-entries")
 print("Path to dataset files:", path)
 ```
 
-### Install KaggleHub
+Install `kagglehub` if downloading the original datasets. Kaggle authentication or competition rules acceptance may be required. Use the supplied CSV files for the application; original downloads may require preparation and renaming to match the expected schema.
 
-```bash
-pip install kagglehub
+## Machine learning
+
+### Model inputs
+
+| Ames (USA) | Mumbai (India) |
+| --- | --- |
+| OverallQual — overall quality | locality — location |
+| GrLivArea — living area | property_type — property category |
+| GarageCars — garage capacity | area — area in sq ft |
+| TotalBsmtSF — basement area | bedroom_num — bedrooms |
+| FullBath — full bathrooms | bathroom_num — bathrooms |
+| YearBuilt — construction year | furnished — furnishing status |
+| Neighborhood — neighborhood | — |
+
+### Prediction workflow
+
+1. Collect property information from the web form.
+2. Validate and convert inputs into a pandas DataFrame.
+3. Load the appropriate serialized model using joblib.
+4. Generate a regression prediction using `predict()`.
+5. Format the result in USD or INR and display it in the browser.
+6. Save the estimate to the signed-in user's history.
+
+### Model evaluation
+
+| Metric | Ames | Mumbai |
+| --- | --- | --- |
+| R² | Computed from an 80:20 train/test split (`random_state=42`) | Stored test metric in model artifact |
+| MAE | USD | INR |
+| Median percentage error | Not reported | Stored test metric |
+| Feature importance | Permutation importance | Not reported |
+
+The Ames evaluation clones and retrains the saved model settings before testing. Mumbai metrics are read from the saved model dictionary. Numerical scores are available in the application's model accuracy panels; they are not independently verified in this README. R² is a regression score, not classification accuracy.
+
+## System architecture
+
+```mermaid
+flowchart TD
+    A[User browser] --> B[Flask application]
+    B --> C[Authentication and sessions]
+    B --> D[Property prediction]
+    D --> E[Ames model]
+    D --> F[Mumbai model]
+    B --> G[Locality analytics and maps]
+    G --> H[CSV datasets]
+    B --> I[SQLite prediction history]
+    B --> J[AI assistant]
+    J --> K[Local Ollama / Llama 3.2]
+    J -. Optional .-> L[Ollama web search]
+    B --> M[EMI and export interface]
 ```
 
-**Note:** You may need to configure your Kaggle API credentials and accept the competition rules before downloading the Ames dataset. The Mumbai dataset is downloaded using the regular Kaggle dataset download function.
+## Project structure
 
-The download functions return the local directory paths. Check the downloaded files and use the appropriate CSV files in your project.
-
-```python
-import os
-
-print("Downloaded dataset files:")
-print(os.listdir(path))
-```
-
-### Dataset Preparation
-
-For the application, prepare the datasets in the following structure:
+Arrange the supplied files as follows, matching the paths expected by the source code:
 
 ```text
 HousePricePrediction/
-│
+├── app.py                    # Ames prediction and Flask application
+├── ai_chat.py                # Base Ollama chat integration
+├── auth.py                   # Authentication and Google OAuth
+├── mumbai.py                 # Mumbai prediction and assistant page
+├── mumbai_theme.py           # Mumbai page styling
+├── pages.py                  # Maps, analytics, EMI, history and AI
+├── extras.py                 # Alternative helper module (not loaded by run.py)
+├── run.py                    # Full application entry point
 ├── dataset/
 │   ├── train.csv
 │   └── mumbai_train.csv
-```
-
-- `train.csv`: Ames Housing dataset used for USA price prediction.
-- `mumbai_train.csv`: Mumbai housing dataset used for Mumbai price prediction.
-
-The Mumbai dataset may require preprocessing and column mapping to match the features expected by the application.
-
----
-
-## 🧠 Machine Learning Models
-
-### 1. Ames House Price Prediction
-
-**Algorithm:** Random Forest Regressor
-
-**Input Features:**
-- Overall Quality
-- Living Area
-- Garage Capacity
-- Basement Area
-- Full Bathrooms
-- Year Built
-- Neighborhood
-
-**Data Preprocessing:**
-- Handle missing values.
-- Encode categorical features.
-- Prepare numerical features.
-- Train the Random Forest model.
-
-**Model Configuration:**
-
-| Parameter | Value |
-|---|---:|
-| Algorithm | Random Forest Regressor |
-| Number of Estimators | 200 |
-| Minimum Samples per Leaf | 2 |
-| Training Data | Ames Housing Dataset |
-| Target Variable | SalePrice |
-
-The model predicts house prices in USD.
-
-### 2. Mumbai House Price Prediction
-
-**Algorithm:** Random Forest Regressor
-
-**Input Features:**
-- Locality
-- Property Type
-- Area
-- Number of Bedrooms
-- Number of Bathrooms
-- Furnishing Status
-
-**Data Preprocessing:**
-- Handle missing values.
-- Encode categorical features.
-- Prepare numerical features.
-- Apply logarithmic transformation to the target price.
-- Train the Random Forest model.
-
-**Model Configuration:**
-
-| Parameter | Value |
-|---|---:|
-| Algorithm | Random Forest Regressor |
-| Number of Estimators | 60 |
-| Minimum Samples per Leaf | 4 |
-| Dataset | Mumbai Housing Dataset |
-| Target Variable | Property Price |
-
-The model predicts property prices in Indian Rupees (INR).
-
-**Reported Model Performance:**
-
-| Metric | Result |
-|---|---:|
-| R² Score | 0.69 |
-| Mean Absolute Error | Approximately ₹53.8 lakh |
-| Median Error | 15.5% |
-
-*Note: These are the reported evaluation results for the Mumbai model. Actual performance may vary depending on the training data and preprocessing.*
-
-### Model Evaluation
-
-The Ames model uses an 80:20 train-test split:
-
-- 80% of the data is used for training.
-- 20% of the data is used for testing.
-- R² score and average prediction error are calculated.
-
----
-
-## 🏗️ Project Structure
-
-```text
-HousePricePrediction/
-│
-├── run.py                  # Application entry point
-├── app.py                  # Ames prediction model and main page
-├── mumbai.py               # Mumbai prediction functionality
-├── pages.py                # Header, panels, maps and history
-├── auth.py                 # User authentication and Google sign-in
-├── ai_chat.py              # Ollama AI chat integration
-├── mumbai_theme.py         # Mumbai interface styling
-│
-├── templates/
-│   └── index.html          # Main application interface
-│
 ├── models/
 │   ├── house_price_model.pkl
 │   └── mumbai_model.pkl
-│
-├── dataset/
-│   ├── train.csv
-│   └── mumbai_train.csv
-│
-├── requirements.txt
-├── .gitignore
+├── templates/
+│   └── index.html
 └── README.md
 ```
 
-*The dataset files, local databases, credentials, and other sensitive files should not be committed to the repository.*
+`users.db`, `history.db` and `secret.key` are created automatically when the application starts. Rename the uploaded `house_price_model(1).pkl` to `house_price_model.pkl` when placing it in `models/`.
 
----
+## Installation and setup
 
-## ⚙️ Installation and Setup
+### 1. Get the project
 
-### Prerequisites
+Download or clone your GitHub repository and open a terminal in the project directory.
 
-Make sure you have installed:
-
-- Python 3.12 or above
-- pip
-- Git
-- Kaggle account (for downloading datasets)
-- Ollama (optional, for AI chat functionality)
-
-### Step 1: Clone the Repository
+### 2. Create a virtual environment
 
 ```bash
-git clone https://github.com/rishi2100/house-price-predictor.git
+python3 -m venv venv
 ```
 
-Navigate to the project directory:
-
-```bash
-cd house-price-predictor
-```
-
-### Step 2: Create a Virtual Environment
-
-```bash
-python -m venv venv
-```
-
-Activate the environment.
-
-**macOS / Linux:**
+macOS / Linux:
 
 ```bash
 source venv/bin/activate
 ```
 
-**Windows:**
+Windows PowerShell:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+### 3. Install dependencies
 
 ```bash
-venv\Scripts\activate
+python -m pip install --upgrade pip
+python -m pip install flask pandas scikit-learn joblib
 ```
 
-### Step 3: Install Dependencies
+Optional dataset download dependency:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install kagglehub
 ```
 
-If KaggleHub is not already included:
+Use the same scikit-learn version used to train the serialized models. A pinned requirements file was not supplied.
 
-```bash
-pip install kagglehub
-```
+### 4. Place datasets, models and template
 
-### Step 4: Prepare the Datasets
+Follow the directory structure above. Both models and both CSV files are required by the full application.
 
-Download the datasets using the KaggleHub code provided in the Datasets Used section.
-
-Prepare the required CSV files and place them inside the `dataset/` directory.
-
-Ensure the filenames match those expected by the application:
-
-```text
-dataset/train.csv
-dataset/mumbai_train.csv
-```
-
-### Step 5: Configure Environment Variables
-
-Set up the required credentials for Google OAuth and optional AI web search.
-
-For example, on macOS/Linux:
-
-```bash
-export GOOGLE_CLIENT_ID="your-google-client-id"
-export GOOGLE_CLIENT_SECRET="your-google-client-secret"
-export OLLAMA_API_KEY="your-ollama-api-key"
-```
-
-Alternatively, use the local configuration files supported by the application.
-
-Never upload credentials or API keys to GitHub.
-
-### Step 6: Run the Application
+### 5. Start the application
 
 ```bash
 python run.py
 ```
 
-Open your browser and visit:
+Open **http://127.0.0.1:5000** in your browser. Register an account, log in, select a city and enter the property details.
 
-```text
-http://localhost:5000
-```
+## AI assistant
 
----
-
-## 🤖 AI Chat Assistant Setup
-
-The application optionally integrates Ollama to provide an AI-powered housing assistant.
-
-### Step 1: Install Ollama
-
-Download Ollama from:
-
-https://ollama.com/
-
-### Step 2: Download the Model
+Install [Ollama](https://ollama.com/) and download the model:
 
 ```bash
 ollama pull llama3.2
-```
-
-### Step 3: Start Ollama
-
-```bash
 ollama serve
 ```
 
-The application can now communicate with the locally running Ollama service.
+If Ollama is already running, there is no need to start a second server. The application connects to `http://127.0.0.1:11434/api/chat`.
 
-### Optional: Enable Web Search
+Example questions:
 
-1. Visit https://ollama.com/settings/keys
-2. Generate an API key.
-3. Configure it using the `OLLAMA_API_KEY` environment variable or the supported local key file.
+- Explain my estimate.
+- Is this price high for this area?
+- Which localities cost most?
+- How accurate is the model?
+- How does a home loan EMI work?
 
-The AI assistant can answer questions related to property prices, housing, and home loans. Optional web search provides additional information through Ollama's search service.
+Optional hosted web search can be enabled with an Ollama API key:
 
----
-
-## 🔑 Google OAuth 2.0 Configuration
-
-The application supports Google sign-in.
-
-To configure it:
-
-1. Open [Google Cloud Console](https://console.cloud.google.com/).
-2. Create or select a Google Cloud project.
-3. Configure Google Auth Platform.
-4. Set the audience to External and add test users if required.
-5. Create an OAuth 2.0 Client ID.
-6. Select Web Application as the application type.
-7. Add the following authorized redirect URIs:
-
-```text
-http://localhost:5000/google/callback
-http://127.0.0.1:5000/google/callback
+```bash
+export OLLAMA_API_KEY="your_api_key"
 ```
 
-8. Configure the client ID and client secret using environment variables or the supported local configuration file.
+Alternatively, the application reads `ollama_key.txt` from the project root. Without a key, the assistant uses the local model and application data. Optional web search sends the city and question to the hosted service.
 
-```text
-GOOGLE_CLIENT_ID
-GOOGLE_CLIENT_SECRET
+## Google sign-in
+
+Google sign-in is optional; ordinary username/password registration works without it.
+
+1. Create an OAuth web application client in Google Cloud Console.
+2. Add `http://127.0.0.1:5000/google/callback` as an authorized redirect URI.
+3. Set the following environment variables before starting Flask:
+
+```bash
+export GOOGLE_CLIENT_ID="your_client_id"
+export GOOGLE_CLIENT_SECRET="your_client_secret"
 ```
 
-Do not commit OAuth credentials to GitHub.
+Alternatively, place the downloaded web-client credentials in `google_client.json` in the project root. Never commit credentials.
+
+## Application routes
+
+| Route | Method | Purpose |
+| --- | --- | --- |
+| `/` | GET, POST | Ames prediction |
+| `/mumbai` | GET, POST | Mumbai prediction |
+| `/maps` | GET | Maps and locality comparison |
+| `/bengaluru` | GET | Coming-soon page |
+| `/assistant` | GET | Assistant page |
+| `/chat` | POST | AI chat JSON endpoint |
+| `/register` | GET, POST | Account creation |
+| `/login` | GET, POST | Sign in |
+| `/logout` | POST | Sign out |
+| `/google` | GET | Google OAuth initiation |
+| `/google/callback` | GET | Google OAuth callback |
+| `/history/<city>.csv` | GET | Export account history (`usa` or `mumbai`) |
+
+## Screenshots
+
+Add actual application screenshots to a `screenshots/` directory and embed them here after capturing them.
+
+<!--
+![Login](screenshots/login.png)
+![USA predictor](screenshots/usa.png)
+![Mumbai predictor](screenshots/mumbai.png)
+![Maps](screenshots/maps.png)
+![EMI calculator](screenshots/emi.png)
+![AI assistant](screenshots/assistant.png)
+-->
+
+## Security and limitations
+
+- Keep `secret.key`, `users.db`, `history.db`, `google_client.json`, `ollama_key.txt`, `.env` and `venv/` out of version control using `.gitignore`.
+- Only load trusted pickle/joblib artifacts; deserialization can execute code.
+- The development entry point enables Flask debug mode. Disable it and use a production WSGI server, HTTPS and hardened session/CSRF settings before public deployment.
+- Historical estimates are not current market valuations. Ames results cover Ames only, not the entire USA; Mumbai results reflect historical asking prices.
+- Map locations for Ames are approximate. Mumbai marker positions are derived from listing coordinates.
+- Maps, currency conversion, browser PDF libraries, Google sign-in and optional web search require internet connectivity.
+- AI-generated responses may contain errors; verify important information independently.
+
+## Future enhancements
+
+- Bengaluru property price prediction.
+- Additional cities and regularly refreshed datasets.
+- Reproducible model training scripts and pinned dependencies.
+- Automated testing and model monitoring.
+- Production deployment and security hardening.
+
+## Author
+
+**Rishi Sharma** — Machine Learning and Full-Stack Python Project
+
+## Acknowledgements
+
+Kaggle dataset contributors, scikit-learn, Flask, Ollama, Leaflet, OpenStreetMap and ExchangeRate-API. Mumbai skyline image: [Cididity Hat, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Mumbai_Skyline_at_Night.jpg), CC BY-SA. Refer to the original datasets and third-party projects for their respective terms. No repository license was supplied.
 
 ---
 
-## 🗄️ Database
-
-The application uses SQLite for storing application data.
-
-| Database | Purpose |
-|---|---|
-| `users.db` | User registration and authentication |
-| `history.db` | Previous house price predictions |
-
-The database files are created and managed locally by the application.
-
----
-
-## 🔒 Security Considerations
-
-- Never upload `google_client.json`.
-- Never upload `secret.key`.
-- Never upload `ollama_key.txt`.
-- Never commit local `.db` files.
-- Keep API keys and OAuth credentials in environment variables.
-- Do not expose Flask debug mode on a public production server.
-- Use appropriate production security settings before deployment.
-
----
-
-## 🚀 Future Enhancements
-
-- Deploy the application to a cloud platform.
-- Add more Indian cities and housing markets.
-- Experiment with additional regression algorithms.
-- Improve model accuracy through feature engineering and hyperparameter tuning.
-- Add more interactive visualizations.
-- Build advanced locality-based price analysis.
-- Improve mobile responsiveness.
-
----
-
-## 🙏 Credits and Acknowledgements
-
-- **Kaggle:** Ames Housing and Mumbai Housing datasets.
-- **OpenStreetMap:** Map data and geographic information.
-- **Leaflet:** Interactive maps.
-- **ExchangeRate-API:** Currency conversion.
-- **Ollama:** Local AI model integration.
-- **Wikimedia Commons:** Mumbai skyline photograph, credited to Cididity Hat under CC BY-SA.
-
----
-
-## 👨‍💻 Author
-
-**Rishi Sharma**
-
-GitHub: [rishi2100](https://github.com/rishi2100)
-
-Project Repository: [House Price Predictor](https://github.com/rishi2100/house-price-predictor)
-
----
-
-⭐ If you find this project useful, consider giving the repository a star on GitHub!
+<p align="center">Made with ❤️ by Rishi</p>
