@@ -345,16 +345,38 @@ Alternatively, download the web-client JSON credentials and save as `google_clie
 Add actual application screenshots to a `screenshots/` directory and embed them here after capturing them.
 
 [Login]
+
 <img width="1562" height="899" alt="image" src="https://github.com/user-attachments/assets/c6e152d4-40eb-41c0-9207-207cbcb830d7" />
+
 [USA predictor]
+
 <img width="1557" height="856" alt="image" src="https://github.com/user-attachments/assets/14b2ba21-54ef-4685-bb34-d611efde29aa" />
-<img width="1557" height="856" alt="image" src="https://github.com/user-attachments/assets/c05124c3-8390-4079-af4e-b70557c114c9" />
 
-[Mumbai predictor](screenshots/mumbai.png)
-[Maps](screenshots/maps.png)
-[EMI calculator](screenshots/emi.png)
-[AI assistant](screenshots/assistant.png)
+<img width="1552" height="841" alt="image" src="https://github.com/user-attachments/assets/0c950fdf-fee4-4e4c-9815-b67ea2ff0fdd" />
 
+<img width="1563" height="523" alt="image" src="https://github.com/user-attachments/assets/e7301073-ea5f-46a4-99ef-bb12eeba7c57" />
+
+<img width="1557" height="757" alt="image" src="https://github.com/user-attachments/assets/ccee4875-b0d8-43d2-a8b9-d72b7fc679fc" />
+
+<img width="1552" height="690" alt="image" src="https://github.com/user-attachments/assets/ccf4131d-02c6-4830-bae3-5ad56963d8ae" />
+
+<img width="1491" height="713" alt="image" src="https://github.com/user-attachments/assets/4141a10b-6193-4218-b814-213b3f8f5e94" />
+
+[Mumbai predictor]
+
+<img width="1560" height="692" alt="image" src="https://github.com/user-attachments/assets/95d9e078-49fc-4c01-ae01-badb71abfec5" />
+
+<img width="1563" height="856" alt="image" src="https://github.com/user-attachments/assets/716f106c-c27f-4a6d-8c20-efad6e16028c" />
+
+[Maps]
+
+<img width="1560" height="847" alt="image" src="https://github.com/user-attachments/assets/21d316ba-3bb3-4926-8848-b74c9907ed36" />
+
+[AI assistant]
+
+<img width="318" height="561" alt="image" src="https://github.com/user-attachments/assets/97664a7c-38e4-4dc9-bf71-02e459910feb" />
+
+<img width="319" height="800" alt="image" src="https://github.com/user-attachments/assets/74218073-571d-4e8f-ad80-20f3a4f3a7a1" />
 
 ## Security and limitations
 
