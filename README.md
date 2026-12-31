@@ -125,12 +125,34 @@ Install `kagglehub` if downloading the original datasets. Kaggle authentication 
 
 | Metric | Ames | Mumbai |
 | --- | --- | --- |
-| R² | Computed from an 80:20 train/test split (`random_state=42`) | Stored test metric in model artifact |
-| MAE | USD | INR |
-| Median percentage error | Not reported | Stored test metric |
+| R² (regression score) | Pending compatible-runtime evaluation | **0.69 (69% of variance explained)** |
+| MAE | Pending evaluation (USD) | ₹53,78,946 (53.79 lakh) |
+| Median absolute percentage error | Not reported | **15.5%** |
 | Feature importance | Permutation importance | Not reported |
 
-The Ames evaluation clones and retrains the saved model settings before testing. Mumbai metrics are read from the saved model dictionary. Numerical scores are available in the application's model accuracy panels; they are not independently verified in this README. R² is a regression score, not classification accuracy.
+Mumbai values are extracted from the saved model's `metrics` metadata, not independently recomputed. Both artifacts were serialized with scikit-learn 1.10.0; loading failed in the available 1.8.0 environment. No Ames score is invented. R² is not classification accuracy.
+
+To reproduce the Ames score in the original training environment, run from the project root:
+
+```python
+import joblib
+import pandas as pd
+from sklearn.base import clone
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import r2_score, mean_absolute_error
+
+model = joblib.load("models/house_price_model.pkl")
+df = pd.read_csv("dataset/train.csv")
+cols = ["OverallQual", "GrLivArea", "GarageCars", "TotalBsmtSF",
+        "FullBath", "YearBuilt", "Neighborhood"]
+X_train, X_test, y_train, y_test = train_test_split(
+    df[cols], df["SalePrice"], test_size=0.2, random_state=42
+)
+pred = clone(model).fit(X_train, y_train).predict(X_test)
+print(f"R²: {r2_score(y_test, pred):.4f}")
+print(f"MAE: ${mean_absolute_error(y_test, pred):,.2f}")
+print(joblib.load("models/mumbai_model.pkl")["metrics"])
+```
 
 ## System architecture
 
@@ -230,7 +252,15 @@ Open **http://127.0.0.1:5000** in your browser. Register an account, log in, sel
 
 ## AI assistant
 
-Install [Ollama](https://ollama.com/) and download the model:
+### Ollama LLM setup
+
+Ollama runs the Llama 3.2 large language model locally; it is separate from the house-price regression models. Install [Ollama](https://ollama.com/download) for macOS or Windows. On Linux, use the official installer:
+
+```bash
+curl -fsSL https://ollama.com/install.sh | sh
+```
+
+Download the model and start the service if it is not already running:
 
 ```bash
 ollama pull llama3.2
@@ -238,6 +268,16 @@ ollama serve
 ```
 
 If Ollama is already running, there is no need to start a second server. The application connects to `http://127.0.0.1:11434/api/chat`.
+
+Verify the installation in another terminal:
+
+```bash
+ollama list
+ollama run llama3.2
+curl http://127.0.0.1:11434/api/tags
+```
+
+Exit the interactive model with `/bye`, keep the Ollama service running, and launch `python run.py`. No Google Cloud or Ollama API key is required for local inference. Do not expose the Ollama port publicly.
 
 Example questions:
 
@@ -259,16 +299,29 @@ Alternatively, the application reads `ollama_key.txt` from the project root. Wit
 
 Google sign-in is optional; ordinary username/password registration works without it.
 
-1. Create an OAuth web application client in Google Cloud Console.
-2. Add `http://127.0.0.1:5000/google/callback` as an authorized redirect URI.
-3. Set the following environment variables before starting Flask:
+### Google Cloud Platform (GCP) OAuth setup
+
+1. Open [Google Cloud Console](https://console.cloud.google.com/) and create or select a project.
+2. Open Google Auth Platform and configure Branding, Audience and Data Access (OAuth consent screen). Choose External for personal Google accounts, and add your email as a test user while in testing mode.
+3. Under Clients, create an OAuth client with application type **Web application**.
+4. Add `http://127.0.0.1:5000/google/callback` to Authorized redirect URIs. Use the exact hostname you open in your browser.
+5. Copy the client ID and secret, then configure the application:
 
 ```bash
 export GOOGLE_CLIENT_ID="your_client_id"
 export GOOGLE_CLIENT_SECRET="your_client_secret"
+python run.py
 ```
 
-Alternatively, place the downloaded web-client credentials in `google_client.json` in the project root. Never commit credentials.
+Windows PowerShell:
+
+```powershell
+$env:GOOGLE_CLIENT_ID="your_client_id"
+$env:GOOGLE_CLIENT_SECRET="your_client_secret"
+python run.py
+```
+
+Alternatively, download the web-client JSON credentials and save as `google_client.json` in the project root. The app requests `openid email`, validates OAuth state and checks that the email is verified. Never commit credentials. For production, register the exact HTTPS callback URL and complete any applicable Google publishing requirements.
 
 ## Application routes
 
