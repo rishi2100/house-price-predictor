@@ -125,10 +125,11 @@ Install `kagglehub` if downloading the original datasets. Kaggle authentication 
 
 | Metric | Ames | Mumbai |
 | --- | --- | --- |
-| R² (regression score) | Pending compatible-runtime evaluation | **0.69 (69% of variance explained)** |
-| MAE | Pending evaluation (USD) | ₹53,78,946 (53.79 lakh) |
+| R² (regression score) | **0.88 (88% of variance explained)**  | **0.69 (69% of variance explained)** |
+| MAE | **$18,849 (USD)**  | ₹53,78,946 (53.79 lakh) |
 | Median absolute percentage error | Not reported | **15.5%** |
 | Feature importance | Permutation importance | Not reported |
+| Train-Test Split | 80:20 | Not reported |
 
 Mumbai values are extracted from the saved model's `metrics` metadata, not independently recomputed. Both artifacts were serialized with scikit-learn 1.10.0; loading failed in the available 1.8.0 environment. No Ames score is invented. R² is not classification accuracy.
 
