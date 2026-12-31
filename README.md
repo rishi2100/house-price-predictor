@@ -344,13 +344,12 @@ Alternatively, download the web-client JSON credentials and save as `google_clie
 
 Add actual application screenshots to a `screenshots/` directory and embed them here after capturing them.
 
-<!--
-![Login](screenshots/login.png)
-![USA predictor](screenshots/usa.png)
-![Mumbai predictor](screenshots/mumbai.png)
-![Maps](screenshots/maps.png)
-![EMI calculator](screenshots/emi.png)
-![AI assistant](screenshots/assistant.png)
+[Login](screenshots/login.png)
+[USA predictor](screenshots/usa.png)
+[Mumbai predictor](screenshots/mumbai.png)
+[Maps](screenshots/maps.png)
+[EMI calculator](screenshots/emi.png)
+[AI assistant](screenshots/assistant.png)
 -->
 
 ## Security and limitations
