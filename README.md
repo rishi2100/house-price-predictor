@@ -21,7 +21,6 @@ The application combines machine learning, interactive maps, property analysis, 
 - [Installation and Setup](#-installation-and-setup)
 - [AI Assistant Configuration](#-ai-assistant-configuration)
 - [Google OAuth Configuration](#-google-oauth-configuration)
-- [Docker Deployment](#-docker-deployment)
 - [Model Performance and Limitations](#-model-performance-and-limitations)
 - [Security Considerations](#-security-considerations)
 - [Future Enhancements](#-future-enhancements)
