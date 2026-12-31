@@ -344,7 +344,8 @@ Alternatively, download the web-client JSON credentials and save as `google_clie
 
 Add actual application screenshots to a `screenshots/` directory and embed them here after capturing them.
 
-[Login](screenshots/login.png)
+[Login]
+(<img width="1562" height="899" alt="image" src="https://github.com/user-attachments/assets/c6e152d4-40eb-41c0-9207-207cbcb830d7" />)
 [USA predictor](screenshots/usa.png)
 [Mumbai predictor](screenshots/mumbai.png)
 [Maps](screenshots/maps.png)
