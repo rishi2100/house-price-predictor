@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>House Price Predictor</title>
+<style>
+:root{--ink:#0b3a75;--paper:#eaf2fb;--line:#bcd3ef;--accent:#ffc53d;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
+main{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.stage{position:sticky;top:0;height:100vh;padding:40px;display:flex;flex-direction:column;justify-content:center;color:var(--white);
+  background:linear-gradient(#ffffff14 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,#ffffff14 1px,transparent 1px) 0 0/28px 28px,var(--ink)}
+h1{font-size:clamp(30px,4vw,54px);line-height:1.05;margin:0 0 12px}
+svg{width:100%;max-height:42vh;fill:none;stroke:var(--white);stroke-width:3;stroke-linejoin:round}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.win{fill:transparent;transition:fill .4s,opacity .4s}.win.on{fill:var(--accent)}
+#house,#garage{transform-origin:200px 250px;transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .4s}
+.result{margin-top:16px;border-top:2px dashed #ffffff66;padding-top:16px;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+.price{font-size:clamp(34px,5vw,60px);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+@keyframes pop{from{opacity:0;transform:scale(.8)}}
+form{padding:40px;max-width:560px;width:100%;margin:auto}
+.field{margin-bottom:22px}
+label{display:block;font-weight:600;margin-bottom:6px}
+.row{display:flex;gap:14px;align-items:center}
+input,select{font:inherit;color:var(--ink);padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--white)}
+input[type=number]{width:105px}
+input[type=range]{flex:1;padding:0;border:0;background:none;accent-color:var(--ink)}
+select{width:100%}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button{width:100%;font:inherit;font-weight:700;font-size:18px;padding:16px;border:0;border-radius:8px;background:var(--accent);color:var(--ink);cursor:pointer;transition:transform .2s,box-shadow .2s}
+button:hover{transform:translateY(-3px);box-shadow:0 10px 24px #0b3a7540}
+button:active{transform:none}
+.error{padding:14px;margin-bottom:20px;border-left:5px solid #c62828;background:#fdecec;color:#8e1b1b}
+@media(max-width:800px){main{grid-template-columns:1fr}.stage{position:static;height:auto;padding:28px}form{padding:28px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+.fx select{width:auto;margin:8px 8px 8px 0}.fx strong{font-size:24px}.fx small{display:block}.fx a{color:inherit}
+html{scroll-behavior:smooth}section[id]{scroll-margin-top:56px}
+.top{position:sticky;top:0;z-index:1000;height:56px;display:flex;align-items:center;gap:6px;padding:0 14px;background:#fff;border-bottom:3px solid var(--accent);overflow-x:auto}
+.top a{padding:8px 14px;border-radius:8px;font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap}
+.top a:hover,.top a.on{background:var(--ink);color:#fff}
+.top form{margin:0 0 0 auto!important;padding:0;position:static!important;width:auto;max-width:none}.top button{width:auto;padding:8px 14px;font-size:14px;white-space:nowrap}
+.stage{top:56px;height:calc(100vh - 56px);overflow:auto}main{min-height:calc(100vh - 56px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.chips button{width:auto;padding:9px 16px;font-size:15px}
+#ai{max-width:760px;margin:auto;padding:40px 16px}
+#log{height:320px;overflow:auto;margin:14px 0;padding:14px;display:flex;flex-direction:column;gap:8px;background:#fff;border:2px solid var(--line);border-radius:14px}
+#log p{margin:0;padding:10px 14px;border-radius:12px;background:var(--paper);max-width:85%;white-space:pre-line}
+#log p.me{align-self:flex-end;background:var(--ink);color:#fff}
+#ask{display:flex;gap:8px;padding:0;margin:0;max-width:none}#ask input{flex:1;min-width:0}#ask button{width:auto;padding:10px 18px;font-size:15px}
+
+/* polish */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:leave .25s ease both}
+::view-transition-new(root){animation:enter .45s ease both}
+@keyframes leave{to{opacity:0;transform:translateY(-14px)}}
+@keyframes enter{from{opacity:0;transform:translateY(18px)}}
+main,#ai,.foot{animation:fade .7s ease both}
+@keyframes fade{from{opacity:0}}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle at 25% 30%,#7fb0ff55,transparent 35%),radial-gradient(circle at 75% 65%,#ffc53d40,transparent 32%);
+  animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(8%,-6%) scale(1.1)}}
+.top{background:#ffffffd9;backdrop-filter:blur(12px);box-shadow:0 4px 18px #0b3a751f}
+.brand{display:flex;align-items:center;gap:8px;margin-right:18px;font-weight:800;white-space:nowrap}
+.brand svg,.foot svg{width:24px;height:24px}
+.brand svg{stroke:var(--ink);stroke-width:2.4;flex:none}
+.top a{position:relative;transition:color .25s,background .25s,transform .25s}
+.top a::after{content:"";position:absolute;left:14px;right:14px;bottom:3px;height:3px;border-radius:3px;background:var(--accent);transform:scaleX(0);transition:transform .3s}
+.top a:hover{transform:translateY(-2px)}
+.top a:hover::after,.top a.on::after,.top a:focus-visible::after{transform:scaleX(1)}
+.stage{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 160'%3E%3Cpath fill='%23ffffff' fill-opacity='.09' d='M0 160V100L40 70l40 30v20h20V50h45v70h20V90l35-30 35 30v30h20V20h35v100h30V80h50v40h20V95l40-30 40 30v25h20V40h40v80h30v-20l35-25 35 25v60z'/%3E%3C/svg%3E") left bottom/600px 160px repeat-x,linear-gradient(#ffffff12 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,#ffffff12 1px,transparent 1px) 0 0/28px 28px,linear-gradient(160deg,#0b3a75,#12235c 60%,#2b2f77);animation:city 40s linear infinite}
+@keyframes city{to{background-position:-600px bottom,0 28px,28px 0,0 0}}
+main>form{margin:32px auto;align-self:center;width:calc(100% - 48px);background:#ffffffe6;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px #0b3a751f}
+input[type=number],select{transition:border-color .2s,box-shadow .2s}
+input[type=number]:hover,select:hover{border-color:var(--ink);box-shadow:0 0 0 4px #0b3a7514}
+#log{box-shadow:0 12px 32px #0b3a7517}
+.foot{background:var(--ink);color:#fff;text-align:center;padding:32px 16px;border-top:4px solid var(--accent)}
+.foot p{margin:8px 0}
+.heart{display:inline-block;color:#ff4d6d;animation:beat 1.3s infinite}
+@keyframes beat{30%{transform:scale(1.35)}60%{transform:scale(1)}}
+.foot a{color:var(--accent);margin:0 10px}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important}.draw{stroke-dashoffset:0}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+.card{max-width:760px;width:calc(100% - 32px);margin:32px auto;padding:28px;background:#fff;border:1px solid var(--line);border-radius:18px}
+.card input{display:block;width:100%;margin-top:6px}.card a{color:var(--ink);font-weight:700}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0}.bar span{width:130px;flex:none;overflow-wrap:anywhere}.bar progress{flex:1;min-width:0;height:16px;accent-color:var(--ink)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{padding:8px;text-align:left;border-bottom:1px solid var(--line)}
+#bengaluru{max-width:760px;margin:40px auto;padding:40px 20px;text-align:center;background:#fff;border:2px dashed var(--line);border-radius:18px;width:calc(100% - 32px)}
+.soon{display:inline-block;padding:8px 18px;border-radius:40px;background:var(--accent);font-weight:700}
+</style>
+</head>
+<body class="usa">
+<nav class="top" id="top"><span class="brand"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h14V10M10 21v-6h4v6"/></svg>House Price Predictor</span><a class="on" href="/">USA house prices</a><a href="/mumbai">Mumbai prices</a><a href="#city">Ames map</a><a href="#bengaluru">Bengaluru (soon)</a><a href="#emi">EMI</a><a href="#about">About data</a></nav>
+<main>
+  <section class="stage">
+    <h1>What is this house worth?</h1>
+    <svg viewBox="0 0 400 270" role="img" aria-label="House drawing that changes with your details">
+      <path d="M10 250H390"/>
+      <g id="house">
+        <path class="draw" pathLength="1" d="M90 250V130L180 60l90 70v120M75 142L180 60l105 82"/>
+        <path class="draw" pathLength="1" d="M162 250v-55h36v55"/>
+        <rect class="win" x="112" y="145" width="34" height="30"/><rect class="win" x="214" y="145" width="34" height="30"/>
+        <rect class="win" x="112" y="200" width="34" height="30"/><rect class="win" x="214" y="200" width="34" height="30"/>
+        <rect class="win" x="163" y="112" width="34" height="30"/>
+      </g>
+      <g id="garage"><path class="draw" pathLength="1" d="M270 250v-70h90v70M285 250v-48h60v48M285 218h60M285 234h60"/></g>
+    </svg>
+    {% if prediction is not none %}
+    <div class="result" aria-live="polite">
+      <div>Estimated price (USD)</div>
+      <div class="price" id="price" data-value="{{ prediction }}">${{ "{:,.2f}".format(prediction) }}</div>
+      <div class="fx">
+        <label for="cur">Show in another currency</label>
+        <select id="cur"></select> <strong id="converted" aria-live="polite"></strong>
+        <small id="rate">Loading rates…</small>
+        <small><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></small>
+      </div>
+      <small>An estimate, not a property valuation.</small>
+    </div>
+    {% endif %}
+  </section>
+
+  <form method="POST">
+    {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+    {% for name, label, low, high in [
+      ("overall_qual","Overall quality (1 to 10)",1,10),
+      ("living_area","Living area (sq ft)",100,10000),
+      ("garage_cars","Garage capacity (cars)",0,5),
+      ("basement_area","Basement area (sq ft)",0,5000),
+      ("full_bath","Full bathrooms",0,5),
+      ("year_built","Year built",1800,current_year)] %}
+    <div class="field">
+      <label for="{{ name }}">{{ label }}</label>
+      <div class="row">
+        <input type="range" min="{{ low }}" max="{{ high }}" value="{{ form_data[name] }}" data-for="{{ name }}" aria-label="{{ label }} slider">
+        <input type="number" id="{{ name }}" name="{{ name }}" min="{{ low }}" max="{{ high }}" value="{{ form_data[name] }}" required>
+      </div>
+    </div>
+    {% endfor %}
+    <div class="field">
+      <label for="neighborhood">Neighborhood</label>
+      <select id="neighborhood" name="neighborhood" required>
+        {% for n in neighborhoods %}<option value="{{ n }}" {% if form_data.neighborhood == n %}selected{% endif %}>{{ n }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit">Predict price</button>
+  </form>
+</main>
+<!--explore-->
+<section class="card" id="emi">
+  <h2>EMI calculator</h2>
+  <label>Property price (₹) <input id="eprice" type="number" min="0" value="8000000"></label>
+  <label>Down payment (%) <input id="edown" type="number" min="0" max="100" value="20"></label>
+  <label>Interest rate (% a year) <input id="erate" type="number" min="0" step="0.1" value="8.5"></label>
+  <label>Loan term (years) <input id="eyears" type="number" min="1" max="40" value="20"></label>
+  <p>Monthly EMI: <b id="eout"></b></p>
+</section>
+<section class="card" id="about">
+  <h2>About the data</h2>
+  <p>The USA model covers Ames, Iowa only. The Ames Housing dataset records sales from 2006 to 2010, so estimates don't reflect today's market.</p>
+  <p>Inputs used: overall quality, living area, garage capacity, basement area, full bathrooms, year built and neighborhood.</p>
+</section>
+<section id="bengaluru">
+  <h2>Bengaluru house prices</h2>
+  <span class="soon">Coming soon</span>
+  <p>Price estimates for Bengaluru aren't available yet.</p>
+</section>
+<footer class="foot">
+<strong>Made with <span class="heart">&#10084;</span> by Rishi</strong>
+  <p><a href="#top">Back to top</a><a href="/mumbai">Mumbai prices</a></p>
+  <p><small>Estimates only, not a property valuation.</small></p>
+</footer>
+<script>
+const $ = id => document.getElementById(id);
+function paint() {
+  const area = +$("living_area").value || 1800, cars = +$("garage_cars").value;
+  const scale = 0.8 + Math.min(area, 4000) / 4000 * 0.35;
+  $("house").style.transform = `scale(${scale})`;
+  $("garage").style.opacity = cars ? 1 : 0;
+  $("garage").style.transform = `scaleX(${0.7 + cars * 0.12})`;
+  const lit = Math.ceil($("overall_qual").value / 2);
+  document.querySelectorAll(".win").forEach((w, i) => w.classList.toggle("on", i < lit));
+}
+document.querySelectorAll("input[type=range]").forEach(range => {
+  const box = $(range.dataset.for);
+  range.oninput = () => { box.value = range.value; paint(); };
+  box.oninput = () => { range.value = box.value; paint(); };
+});
+paint();
+document.querySelector("main form").onsubmit = e => e.target.querySelector("button").textContent = "Predicting…";
+const price = $("price");
+if (price && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const end = +price.dataset.value, start = performance.now();
+  const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  requestAnimationFrame(function step(now) {
+    const t = Math.min(Math.max((now - start) / 1200, 0), 1);
+    price.textContent = money.format(end * (1 - (1 - t) ** 3));
+    if (t < 1) requestAnimationFrame(step);
+  });
+}
+
+let rates = null, updated = "";
+const usd = price ? +price.dataset.value : null;
+const fmt = (v, c) => new Intl.NumberFormat(c === "INR" ? "en-IN" : "en-US", { style: "currency", currency: c }).format(v);
+const cur = $("cur");
+if (cur) {
+  ["INR","USD","EUR","GBP","AED","JPY","CAD","AUD","SGD"].forEach(c => cur.add(new Option(c, c)));
+}
+function convert() {
+  if (!cur || !rates) return;
+  $("converted").textContent = fmt(usd * rates[cur.value], cur.value);
+  $("rate").textContent = `1 USD = ${rates[cur.value].toFixed(2)} ${cur.value}, updated ${updated}`;
+}
+if (cur) cur.onchange = convert;
+const ready = fetch("https://open.er-api.com/v6/latest/USD")
+  .then(r => r.json())
+  .then(d => {
+    if (d.result !== "success") throw new Error("rates");
+    rates = d.rates;
+    updated = new Date(d.time_last_update_unix * 1000).toLocaleDateString("en-IN");
+    convert();
+  })
+  .catch(() => { if (cur) $("rate").textContent = "Rates unavailable. Check your internet and reload."; });
+
+// The Log out button is added by auth.py; move it into the top bar
+addEventListener("DOMContentLoaded", () => {
+  const out = document.querySelector('form[action="/logout"]');
+  if (out) $("top").append(out);
+});
+function emi() {
+  const loan = +$("eprice").value * (1 - $("edown").value / 100), r = $("erate").value / 1200, n = $("eyears").value * 12;
+  const m = n > 0 && loan >= 0 ? (r ? loan * r / (1 - (1 + r) ** -n) : loan / n) : 0;
+  $("eout").textContent = fmt(m, "INR");
+}
+$("emi").oninput = emi;
+emi();
+ready.then(() => { if (rates && usd !== null) { $("eprice").value = Math.round(usd * rates.INR); emi(); } });
+</script>
+</body>
+</html>
