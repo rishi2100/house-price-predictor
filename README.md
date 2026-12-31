@@ -399,11 +399,17 @@ Add actual application screenshots to a `screenshots/` directory and embed them 
 
 ## Author
 
-**Rishi Sharma** — Machine Learning and Full-Stack Python Project
+**Rishi Sharma**
 
 ## Acknowledgements
 
-Kaggle dataset contributors, scikit-learn, Flask, Ollama, Leaflet, OpenStreetMap and ExchangeRate-API. Mumbai skyline image: [Cididity Hat, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Mumbai_Skyline_at_Night.jpg), CC BY-SA. Refer to the original datasets and third-party projects for their respective terms. No repository license was supplied.
+- Kaggle dataset contributors
+- scikit-learn
+- Flask
+- Ollama
+- Leaflet
+- OpenStreetMap and ExchangeRate-API
+- Mumbai skyline image: [Cididity Hat, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Mumbai_Skyline_at_Night.jpg), CC BY-SA. 
 
 ---
 
