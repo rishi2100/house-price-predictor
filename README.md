@@ -345,11 +345,11 @@ Alternatively, download the web-client JSON credentials and save as `google_clie
 
 Add actual application screenshots to a `screenshots/` directory and embed them here after capturing them.
 
-[Login]
+**Login Page**
 
 <img width="1562" height="899" alt="image" src="https://github.com/user-attachments/assets/c6e152d4-40eb-41c0-9207-207cbcb830d7" />
 
-[USA predictor]
+**USA predictor Page**
 
 <img width="1557" height="856" alt="image" src="https://github.com/user-attachments/assets/14b2ba21-54ef-4685-bb34-d611efde29aa" />
 
@@ -363,17 +363,17 @@ Add actual application screenshots to a `screenshots/` directory and embed them 
 
 <img width="1491" height="713" alt="image" src="https://github.com/user-attachments/assets/4141a10b-6193-4218-b814-213b3f8f5e94" />
 
-[Mumbai predictor]
+**Mumbai predictor Page** 
 
 <img width="1560" height="692" alt="image" src="https://github.com/user-attachments/assets/95d9e078-49fc-4c01-ae01-badb71abfec5" />
 
 <img width="1563" height="856" alt="image" src="https://github.com/user-attachments/assets/716f106c-c27f-4a6d-8c20-efad6e16028c" />
 
-[Maps]
+**Maps Page**
 
 <img width="1560" height="847" alt="image" src="https://github.com/user-attachments/assets/21d316ba-3bb3-4926-8848-b74c9907ed36" />
 
-[AI assistant]
+**AI assistant**
 
 <img width="318" height="561" alt="image" src="https://github.com/user-attachments/assets/97664a7c-38e4-4dc9-bf71-02e459910feb" />
 
